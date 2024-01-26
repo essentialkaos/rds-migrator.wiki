@@ -1,40 +1,44 @@
 > [!IMPORTANT]
-> This guide shows how to migrate Redis-Split 3.x metadata to the RDS format. You cannot migrate metadata from earlier versions of Redis-Split.
-
-> [!CAUTION]
-> **You must stop all Redis instances before any of these actions.**
+> This guide shows how to migrate Redis-Split 3 metadata to the RDS format. You cannot migrate metadata from earlier versions of Redis-Split.
 
 ----
 
-#### 1. Rename directory with Redis-Split data
+#### 1. Stop sync daemon and all instances
 
-_You can find path to directory in `/etc/redis-split.knf` → `main:dir`._
+```bash
+service rds-sync stop
+rds stop-all
+```
+
+#### 2. Rename directory with Redis-Split data
+
+_You can find path to this directory in `/etc/redis-split.knf` → `main:dir`._
 
 ```bash
 mv /opt/redis-split /opt/redis-split-old
 ```
 
-#### 2. Remove Redis-Split packages from the system
+#### 3. Remove Redis-Split packages from the system
 
 ```bash
 yum remove redis-split redis-split-sync
 ```
 
-#### 3. Install the latest version of RDS packages
+#### 4. Install the latest version of RDS packages
 
 ```bash
 yum update kaos-repo
 yum install rds rds-sync
 ```
 
-#### 3.1. `[OPTIONAL]` Switch to Redis version-pinned packages
+#### 4.1. `[OPTIONAL]` Switch to Redis version-pinned packages
 
 ```
 yum remove redis redis-cli
 yum install redis70
 ```
 
-#### 4. Copy Redis instances data to RDS
+#### 5. Copy Redis instances data to RDS
 
 ```bash
 cp -rp /opt/redis-split-old/data/* /opt/rds/data/
@@ -43,26 +47,26 @@ rm -f /opt/rds/log/redis-split.log /opt/rds/log/redis-split-sync.log
 chown redis:redis -R /opt/redis-split-old/log/* /opt/redis-split-old/data/*
 ```
 
-#### 5. Convert Redis-Split metadata using `rds-migrator`
+#### 6. Convert Redis-Split metadata using `rds-migrator`
 
 ```bash
 cp -rp /opt/redis-split-old/meta /opt/rds/meta/
 rds-migrator -C /opt/rds
 ```
 
-#### 6. Configure RDS instance
+#### 7. Configure RDS instance
 
 ```bash
 rds go
 ```
 
-#### 7. Regenerate configuration files for all instances
+#### 8. Regenerate configuration files for all instances
 
 ```bash
 rds regen all
 ```
 
-#### 8. Verify that the migration went well
+#### 9. Verify that the migration went well
 
 Start any instance and check logs:
 
@@ -77,13 +81,13 @@ Launch other instances:
 rds start-all
 ```
 
-### 9. Remove metadata backup
+### 10. Remove metadata backup
 
 ```bash
 rm -f /opt/rds/meta/*.tar.gz
 ```
 
-### 10. Remove old Redis-Split data
+### 11. Remove old Redis-Split data
 
 ```bash
 rm -rf /opt/redis-split-old
