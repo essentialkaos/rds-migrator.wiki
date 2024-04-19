@@ -81,13 +81,13 @@ Launch other instances:
 rds start-all
 ```
 
-### 10. Remove metadata backup
+#### 10. Remove metadata backup
 
 ```bash
 rm -f /opt/rds/meta/*.tar.gz
 ```
 
-### 11. Remove old Redis-Split data
+#### 11. Remove old Redis-Split data
 
 ```bash
 rm -rf /opt/redis-split-old
